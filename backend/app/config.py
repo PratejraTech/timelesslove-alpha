@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     supabase_url: str
     supabase_anon_key: str
     supabase_service_role_key: str
+    supabase_jwt_secret: str  # JWT secret for validating Supabase tokens
     supabase_db_url: Optional[str] = None  # Transaction pooler URL for LangGraph
     supabase_db_password: Optional[str] = None  # Database password
     

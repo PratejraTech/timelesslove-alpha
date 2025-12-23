@@ -12,6 +12,7 @@ import os
 
 from jose import jwt, JWTError
 from pydantic import BaseModel
+from app.config import get_settings
 
 
 class TokenClaims(BaseModel):
@@ -206,10 +207,10 @@ def get_token_claims(token: str) -> Optional[TokenClaims]:
 def is_token_expired(token: str) -> bool:
     """
     Check if a token is expired without full validation.
-    
+
     Args:
         token: JWT token string
-    
+
     Returns:
         True if token is expired, False otherwise
     """
@@ -221,4 +222,104 @@ def is_token_expired(token: str) -> bool:
         return datetime.utcnow().timestamp() > exp
     except (JWTError, ValueError):
         return True
+
+
+def decode_supabase_token(token: str) -> Dict[str, Any]:
+    """
+    Decode and validate a Supabase JWT token.
+
+    Args:
+        token: Supabase JWT token string
+
+    Returns:
+        Decoded Supabase token payload
+
+    Raises:
+        JWTError: If token is invalid, expired, or malformed
+    """
+    settings = get_settings()
+
+    try:
+        payload = jwt.decode(
+            token,
+            settings.supabase_jwt_secret,
+            algorithms=["HS256"],
+            audience="authenticated"
+        )
+    except JWTError as e:
+        raise JWTError(f"Invalid Supabase token: {str(e)}")
+
+    return payload
+
+
+async def get_family_unit_id(user_id: str) -> Optional[str]:
+    """
+    Fetch family_unit_id from database for a given user_id.
+
+    Args:
+        user_id: User UUID from Supabase auth
+
+    Returns:
+        Family unit UUID as string, or None if not found
+    """
+    from app.db.supabase import get_supabase_service_client
+
+    try:
+        client = get_supabase_service_client()
+        response = client.table("user_profiles").select("family_unit_id").eq("id", user_id).single().execute()
+
+        if response.data and response.data.get("family_unit_id"):
+            return str(response.data["family_unit_id"])
+
+        return None
+    except Exception:
+        return None
+
+
+def decode_supabase_token_to_claims(token: str, family_unit_id: Optional[str] = None) -> TokenClaims:
+    """
+    Decode Supabase JWT and convert to TokenClaims structure.
+
+    Args:
+        token: Supabase JWT token string
+        family_unit_id: Optional family_unit_id (fetched from DB if not provided)
+
+    Returns:
+        TokenClaims model with mapped Supabase claims
+
+    Raises:
+        JWTError: If token is invalid or expired
+        ValueError: If required claims are missing
+    """
+    payload = decode_supabase_token(token)
+
+    # Extract user ID
+    user_id = payload.get("sub")
+    if not user_id:
+        raise ValueError("Missing 'sub' claim in Supabase token")
+
+    # Extract role from user_metadata or use default
+    role = "adult"  # Default role
+    if "user_metadata" in payload and isinstance(payload["user_metadata"], dict):
+        role = payload["user_metadata"].get("role", "adult")
+    elif "app_metadata" in payload and isinstance(payload["app_metadata"], dict):
+        role = payload["app_metadata"].get("role", "adult")
+
+    # Use provided family_unit_id or empty string (will be fetched by caller)
+    if family_unit_id is None:
+        family_unit_id = ""
+
+    # Get timestamps
+    exp = payload.get("exp", int(datetime.utcnow().timestamp()) + 3600)
+    iat = payload.get("iat", int(datetime.utcnow().timestamp()))
+
+    return TokenClaims(
+        sub=user_id,
+        role=role,
+        family_unit_id=family_unit_id,
+        iat=iat,
+        exp=exp,
+        jti=payload.get("jti", str(uuid4())),
+        type="access"
+    )
 
