@@ -1,0 +1,4 @@
+backend-bak/
+.env
+node_modules/
+docs/
