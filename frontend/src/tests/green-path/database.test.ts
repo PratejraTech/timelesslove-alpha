@@ -1,10 +1,26 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { supabase } from '../../lib/supabase';
 
+const viAny = vi as typeof vi & { mocked?: <T>(fn: T) => T };
+if (!viAny.mocked) {
+  viAny.mocked = <T>(fn: T) => fn;
+}
+
 // Mock Supabase
 vi.mock('../../lib/supabase', () => ({
   supabase: {
+    auth: {
+      signInWithPassword: vi.fn(),
+      signUp: vi.fn(),
+      signOut: vi.fn(),
+      resetPasswordForEmail: vi.fn(),
+      getSession: vi.fn(),
+    },
     from: vi.fn(),
+    storage: {
+      from: vi.fn(),
+    },
+    channel: vi.fn(),
   },
 }));
 

@@ -109,3 +109,54 @@ bun --hot ./index.ts
 ```
 
 For more information, read the Bun API docs in `node_modules/bun-types/docs/**.md`.
+
+## Backend API Integration
+
+### ***NEW BEHAVIOUR*** - Adapter Layer Endpoints
+
+**All API calls should now use the adapter layer endpoints at `/adaptor/v1/*` instead of direct backend endpoints at `/api/v1/*`.**
+
+The adapter layer provides:
+- Request/response transformation and validation
+- Consistent error format across all endpoints
+- Automatic data normalization
+- Input/output sanitization
+- Structured logging
+
+**API Client Configuration:**
+
+Update `src/lib/api-client.ts` to use adapter endpoints:
+
+```typescript
+const apiClient = axios.create({
+  baseURL: `${API_BASE_URL}/adaptor/${API_VERSION}`,  // Changed from /api/ to /adaptor/
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+```
+
+**Endpoint Mapping:**
+
+| Old Endpoint | New Adapter Endpoint |
+|--------------|---------------------|
+| `/api/v1/auth/*` | `/adaptor/v1/auth/*` |
+| `/api/v1/memories/*` | `/adaptor/v1/memories/*` |
+| `/api/v1/feed/*` | `/adaptor/v1/feed/*` |
+| `/api/v1/storage/*` | `/adaptor/v1/storage/*` |
+| `/api/v1/invites/*` | `/adaptor/v1/invites/*` |
+
+**Benefits:**
+- Consistent error responses with standardized format
+- Automatic request validation before sending
+- Response data normalization
+- Better error messages for frontend consumption
+- All operations logged with request IDs for debugging
+
+**Note:** The original backend endpoints (`/api/v1/*`) remain available but should not be used directly by the frontend. The adapter layer maintains backward compatibility while providing enhanced features.
+
+**Environment Variables:**
+- `VITE_API_BASE_URL` - Backend API base URL (defaults to `https://api.timelesslove.com`)
+- `VITE_API_VERSION` - API version (defaults to `v1`)
+
+The adapter automatically handles token passthrough, so authentication works the same way - Supabase tokens are passed through to the backend via the adapter.
