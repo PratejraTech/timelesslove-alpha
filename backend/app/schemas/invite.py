@@ -10,11 +10,9 @@ from uuid import UUID
 
 class CreateInviteRequest(BaseModel):
     """Create invitation request schema."""
-    
+
     email: EmailStr
-    role: str = Field(..., pattern="^(adult|teen|child|grandparent)$")
-    
-    @Field(description="Role must be one of: adult, teen, child, grandparent")
+    role: str = Field(..., pattern="^(adult|teen|child|grandparent)$", description="Role must be one of: adult, teen, child, grandparent")
 
 
 class InviteResponse(BaseModel):

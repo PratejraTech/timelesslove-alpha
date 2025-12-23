@@ -8,15 +8,13 @@ from datetime import datetime
 from app.db.supabase import get_supabase_admin
 from app.models.feed import MemoryReaction
 from app.schemas.feed import CreateReactionRequest
-from app.services.memory_service import MemoryService
 
 
 class ReactionService:
     """Service for memory reaction operations."""
-    
+
     def __init__(self):
         self.supabase = get_supabase_admin()
-        self.memory_service = MemoryService()
     
     async def create_reaction(
         self,

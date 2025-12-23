@@ -89,6 +89,14 @@ app/
 ├── config.py            # Configuration from environment variables
 ├── dependencies.py      # Core dependencies (auth, database)
 └── main.py              # FastAPI application entry point
+
+adapters/                # Adapter layer for frontend-backend integration
+├── api/                 # API endpoint adapters (auth, memories, feed, storage, invites)
+├── transformers/        # Request/response transformation
+├── validators/          # Pydantic validation schemas
+├── middleware/          # Logging and sanitization
+├── client.py            # HTTP client for backend communication
+└── config.py            # Adapter configuration
 ```
 
 ### Authentication & Authorization
@@ -178,6 +186,32 @@ All endpoints under `/api/v1/` prefix. Version configured in `app/config.py` via
 - `/api/v1/storage` - File uploads and signed URLs
 - `/api/v1/feed` - Personalized feed
 
+### Adapter Layer
+
+The adapter layer (`adapters/`) provides a clean, validated interface between the React frontend and FastAPI backend. It handles request/response transformation, data validation, error translation, and structured logging.
+
+**Adapter Endpoints** (mounted at `/adaptor/v1/`):
+- `/adaptor/v1/auth` - Authentication adapters with transformation
+- `/adaptor/v1/memories` - Memory CRUD adapters
+- `/adaptor/v1/feed` - Feed and interaction adapters
+- `/adaptor/v1/storage` - Storage URL adapters
+- `/adaptor/v1/invites` - Invitation adapters
+
+**Key Features:**
+- Request/response transformation (date normalization, field mapping)
+- Pydantic validation for all requests
+- Error translation to frontend-consumable format
+- Input/output sanitization
+- Structured logging for all operations
+- Token passthrough (Supabase JWT tokens)
+
+**Usage:**
+- Frontend can use adapter endpoints (`/adaptor/v1/*`) for validated, transformed requests
+- Original backend endpoints (`/api/v1/*`) remain available for direct access
+- Adapter automatically calls backend endpoints and transforms responses
+
+See `adapters/Adapter Integration.md` for detailed documentation.
+
 ### Configuration Management
 
 Settings loaded via Pydantic from `.env` file (see `.env.example`):
@@ -241,6 +275,21 @@ Events stored in `analytics_events` table for future ML/analytics processing.
 7. **Emit events** - Important state changes should emit analytics events
 8. **Document decisions** - Update AGENTS.md for behavioral changes
 
+### Adapter Development Guidelines
+
+When working with the adapter layer:
+
+1. **Use adapter endpoints for frontend** - Frontend should use `/adaptor/v1/*` endpoints for validated, transformed requests
+2. **Maintain transformation logic** - Update transformers when backend API changes
+3. **Validate all inputs** - Adapter validates before calling backend, but backend also validates (double validation for security)
+4. **Translate errors** - All backend errors must be translated to frontend format via `ErrorTransformer`
+5. **Log all operations** - Adapter logs all requests, responses, and errors with structured data
+6. **Sanitize data** - All inputs and outputs are sanitized to prevent injection
+7. **Don't leak backend details** - Adapter must not expose backend implementation details to frontend
+8. **Version adapters** - Adapter versioning follows API versioning (`/adaptor/v1/`, `/adaptor/v2/`, etc.)
+9. **Test transformations** - All request/response transformations must be tested
+10. **Update documentation** - Keep `Adapter Integration.md` up to date with endpoint mappings
+
 ## Production Readiness
 
 The codebase is designed to be production-ready with:
@@ -259,3 +308,26 @@ API serves a React Vite frontend with:
 - JSON responses with consistent error format
 - Bearer token authentication (JWT in Authorization header)
 - OpenAPI schema for client generation
+
+### Adapter Layer Integration
+
+The adapter layer provides a clean interface for frontend integration:
+
+**Recommended Approach:**
+- Frontend should use adapter endpoints (`/adaptor/v1/*`) for all API calls
+- Adapter handles request transformation, validation, and error translation
+- Adapter maintains backward compatibility with backend API contracts
+
+**Adapter Benefits:**
+- Consistent error format across all endpoints
+- Automatic data validation and normalization
+- Input/output sanitization
+- Structured logging for debugging
+- Versioned API support
+
+**Configuration:**
+- Adapter uses `BACKEND_API_BASE_URL` environment variable (defaults to `http://localhost:8000`)
+- Adapter version matches API version (`/adaptor/v1/` for API v1)
+- All adapter operations are logged with request IDs for tracing
+
+See `adapters/Adapter Integration.md` for complete integration guide, endpoint mappings, and examples.

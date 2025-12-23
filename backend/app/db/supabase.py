@@ -30,9 +30,9 @@ def get_supabase_client() -> Client:
 def get_supabase_service_client() -> Client:
     """
     Get Supabase client with service role key (for admin operations).
-    
+
     WARNING: This client bypasses RLS. Use only for trusted operations.
-    
+
     Returns:
         Supabase service client instance
     """
@@ -44,4 +44,18 @@ def get_supabase_service_client() -> Client:
             settings.supabase_service_role_key
         )
     return _supabase_service_client
+
+
+def get_supabase_admin() -> Client:
+    """
+    Get Supabase client with service role key (for admin operations).
+
+    This is an alias for get_supabase_service_client() for backwards compatibility.
+
+    WARNING: This client bypasses RLS. Use only for trusted operations.
+
+    Returns:
+        Supabase service client instance
+    """
+    return get_supabase_service_client()
 

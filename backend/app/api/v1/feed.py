@@ -5,7 +5,7 @@ API endpoints for memory feed and interactions.
 from uuid import UUID
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, BackgroundTasks
-from app.dependencies import get_current_user
+from app.dependencies import get_current_user, get_current_user_model
 from app.models.user import CurrentUser
 from app.dependencies.rbac import exclude_pets_for_current_user
 from app.schemas.feed import (
@@ -23,7 +23,6 @@ from app.services.reaction_service import ReactionService
 from app.services.comment_service import CommentService
 from app.services.feed_service import FeedService
 from app.services.metrics import log_feed_interaction
-from app.services.rbac import require_permission
 
 
 router = APIRouter(prefix="/feed", tags=["feed"])

@@ -99,7 +99,7 @@ async def get_current_user_model(
 def get_db() -> Client:
     """
     Dependency to get Supabase client.
-    
+
     Returns:
         Supabase client instance
     """
@@ -109,9 +109,8 @@ def get_db() -> Client:
 def get_service_db() -> Client:
     """
     Dependency to get Supabase service client (bypasses RLS).
-    
+
     Returns:
         Supabase service client instance
     """
     return get_supabase_service_client()
-

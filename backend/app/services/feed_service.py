@@ -8,23 +8,21 @@ from datetime import datetime, timedelta
 from app.db.supabase import get_supabase_admin
 from app.models.feed import MemoryEngagement
 from app.schemas.feed import FeedFilterParams, FeedPaginationParams, MemoryFeedItem
-from app.services.memory_service import MemoryService
 from app.services.reaction_service import ReactionService
 from app.services.comment_service import CommentService
 
 
 class FeedService:
     """Service for memory feed operations."""
-    
+
     # Feed scoring weights
     TIME_WEIGHT = 0.6
     ENGAGEMENT_WEIGHT = 0.4
     REACTION_WEIGHT = 1.0
     COMMENT_WEIGHT = 2.0
-    
+
     def __init__(self):
         self.supabase = get_supabase_admin()
-        self.memory_service = MemoryService()
         self.reaction_service = ReactionService()
         self.comment_service = CommentService()
     

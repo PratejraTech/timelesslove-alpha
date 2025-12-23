@@ -3,6 +3,10 @@
 .env.local
 .env.*.local
 
+# Exception: Allow .env.example files (templates without secrets)
+!.env.example
+!**/.env.example
+
 # Dependencies
 node_modules/
 __pycache__/
