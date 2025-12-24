@@ -111,7 +111,14 @@ Available endpoints:
 - [x] Compare backend migrations vs frontend SQL files
 - [x] Document schema discrepancies (**MAJOR MISMATCH FOUND**)
 - [x] Create API contract documentation
-- [ ] Set up OpenAPI TypeScript type generation
+- [x] Set up OpenAPI TypeScript type generation
+
+**Type Generation Setup**:
+- ✅ Installed openapi-typescript package
+- ✅ Created `/frontend/scripts/generate-types.ts`
+- ✅ Added `generate:types` and `prebuild` scripts to package.json
+- ✅ Types will be generated at `/frontend/src/types/api.ts`
+- ✅ Automatic generation before each build
 
 **CRITICAL FINDINGS**:
 - ❌ **Memories schema**: Frontend has single simple table, backend has production-ready two-table structure
