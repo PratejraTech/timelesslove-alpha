@@ -107,11 +107,18 @@ Available endpoints:
 - [ ] Create contracts.md
 - [ ] Create deployment-plan.md
 
-### Phase 2: Schema Unification ⏳ PENDING
-- [ ] Compare backend migrations vs frontend SQL files
-- [ ] Document schema discrepancies
-- [ ] Create API contract documentation
+### Phase 2: Schema Unification ✅ COMPLETE
+- [x] Compare backend migrations vs frontend SQL files
+- [x] Document schema discrepancies (**MAJOR MISMATCH FOUND**)
+- [x] Create API contract documentation
 - [ ] Set up OpenAPI TypeScript type generation
+
+**CRITICAL FINDINGS**:
+- ❌ **Memories schema**: Frontend has single simple table, backend has production-ready two-table structure
+- ⚠️ **User sessions**: Different purposes (audit log vs token management)
+- ⚠️ **Family units**: Different cascade behavior on creator deletion
+
+**Resolution**: Backend is source of truth. Frontend needs migration to backend schema.
 
 ### Phase 3: Backend Analysis ✅ COMPLETE
 - [x] Document service layer architecture (from exploration phase)

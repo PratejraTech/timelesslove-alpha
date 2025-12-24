@@ -408,4 +408,184 @@ const queryClient = new QueryClient({
 
 ---
 
+## Schema Validation Results
+
+### Critical Schema Discrepancies Found
+
+**Date**: 2025-12-24
+**Status**: Backend is source of truth
+
+#### 1. Memories Schema - MAJOR MISMATCH ⚠️
+
+**Frontend Schema** (`/frontend/supabase_memories.sql`):
+```sql
+CREATE TABLE memories (
+    id UUID,
+    family_unit_id UUID,
+    uploaded_by UUID,
+    media_url TEXT NOT NULL,  -- Single media URL
+    media_type ENUM('image', 'video'),
+    caption TEXT,
+    taken_at TIMESTAMPTZ,
+    width INTEGER,
+    height INTEGER,
+    metadata JSONB
+);
+```
+
+**Backend Schema** (`/backend/db/migrations/002_memories.sql`):
+```sql
+CREATE TABLE memories (
+    id UUID,
+    user_id UUID,
+    family_unit_id UUID,
+    title VARCHAR(255),
+    description TEXT,
+    memory_date DATE,
+    location VARCHAR(255),
+    tags TEXT[],
+    status ENUM('draft', 'published', 'archived'),
+    modified_by UUID
+);
+
+CREATE TABLE memory_media (
+    id UUID,
+    memory_id UUID,
+    storage_path TEXT,
+    storage_bucket VARCHAR(100),
+    file_name VARCHAR(255),
+    mime_type VARCHAR(100),
+    file_size BIGINT,
+    width INTEGER,
+    height INTEGER,
+    duration INTEGER,
+    thumbnail_path TEXT,
+    processing_status ENUM('pending', 'processing', 'completed', 'failed'),
+    metadata JSONB
+);
+```
+
+**Analysis**:
+- Frontend: Single table, one media per memory
+- Backend: Two tables (memories + memory_media), multiple media per memory
+- Frontend: Simple caption field
+- Backend: Structured title, description, location, tags
+- Backend: Status workflow (draft → published → archived)
+- Backend: Media processing pipeline with status tracking
+
+**Resolution**: Frontend needs migration to backend schema. This is NOT backward compatible.
+
+**Action Required**:
+1. Document migration path for existing frontend data
+2. Update frontend types to match backend schema
+3. Modify frontend components to work with new structure
+4. Create data migration script (if production data exists)
+
+---
+
+#### 2. User Sessions Schema - MODERATE MISMATCH
+
+**Frontend Schema**:
+```sql
+CREATE TABLE user_sessions (
+    id UUID,
+    user_id UUID,
+    login_at TIMESTAMPTZ,
+    logout_at TIMESTAMPTZ,
+    ip_address INET,
+    user_agent TEXT,
+    metadata JSONB
+);
+```
+
+**Backend Schema**:
+```sql
+CREATE TABLE user_sessions (
+    id UUID,
+    user_id UUID,
+    refresh_token_jti VARCHAR(255) UNIQUE,  -- JWT ID for refresh tokens
+    device_info JSONB,
+    ip_address INET,
+    user_agent TEXT,
+    expires_at TIMESTAMPTZ,
+    revoked_at TIMESTAMPTZ
+);
+```
+
+**Analysis**:
+- Frontend: Session audit log (login/logout tracking)
+- Backend: Refresh token management + revocation tracking
+- Different purposes, could potentially coexist
+- Backend approach supports token rotation and revocation
+
+**Resolution**: Backend schema is more aligned with JWT refresh token strategy.
+
+**Action Required**:
+1. Use backend schema for session management
+2. Frontend can log session events to analytics instead
+3. Update frontend auth service to not rely on user_sessions table
+
+---
+
+#### 3. Family Units - MINOR MISMATCH
+
+**Frontend**:
+```sql
+created_by UUID REFERENCES auth.users(id) ON DELETE SET NULL
+```
+
+**Backend**:
+```sql
+created_by UUID REFERENCES auth.users(id) ON DELETE CASCADE
+```
+
+**Analysis**:
+- Frontend: Keeps family even if creator is deleted (sets created_by to NULL)
+- Backend: Deletes family if creator is deleted
+
+**Resolution**: Backend behavior (CASCADE) is questionable. Should preserve family if creator leaves.
+
+**Recommendation**: Change backend to `ON DELETE SET NULL` to match frontend intent.
+
+---
+
+#### 4. Schema Alignment Summary
+
+| Table | Frontend | Backend | Status |
+|-------|----------|---------|--------|
+| family_units | ✅ Mostly aligned | ✅ Mostly aligned | ⚠️ Minor (DELETE behavior) |
+| user_profiles | ✅ Aligned | ✅ Aligned | ✅ Perfect match |
+| invites | ✅ Aligned | ✅ Aligned | ✅ Perfect match (missing future_expiration constraint in frontend) |
+| user_sessions | ⚠️ Different purpose | ⚠️ Different purpose | ⚠️ Moderate (different use cases) |
+| memories | ❌ Simple structure | ✅ Production structure | ❌ MAJOR MISMATCH |
+| memory_media | ❌ Doesn't exist | ✅ Exists | ❌ Missing in frontend |
+
+---
+
+### Schema Migration Strategy
+
+**Phase 1: Immediate Actions**
+1. Document all discrepancies in `/merge/bridge.md`
+2. Use backend schema as source of truth
+3. Do NOT run frontend SQL files - they are outdated
+
+**Phase 2: Database Updates**
+1. Apply backend migrations to Supabase (if not already done)
+2. Verify all backend tables exist
+3. Ensure RLS policies match backend definitions
+
+**Phase 3: Frontend Code Updates**
+1. Update TypeScript types to match backend Pydantic models
+2. Generate types from OpenAPI spec (auto-sync)
+3. Update components to use backend API instead of direct Supabase queries
+4. Remove references to old schema (single memories table)
+
+**Phase 4: Data Migration (if needed)**
+1. Check if production data exists in frontend schema
+2. Create migration script: old memories → new memories + memory_media
+3. Test migration on staging environment
+4. Schedule maintenance window for production migration
+
+---
+
 _This document will be updated as implementation progresses._
