@@ -2,12 +2,15 @@
 FastAPI application entry point.
 """
 
+import dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import get_settings
 from app.api.v1 import auth, invites, memories, storage, feed
 from app.middleware.logging import StructuredLoggingMiddleware
 
+# Load environment variables from .env file
+dotenv.load_dotenv()
 
 settings = get_settings()
 

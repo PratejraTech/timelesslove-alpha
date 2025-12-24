@@ -1,0 +1,41 @@
+---
+description: Data model rules and constraints for the Timeless Love backend
+globs:
+  - "backend/**"
+alwaysApply: true
+---
+
+# Data Model Rules
+
+## Purpose
+Agents must produce data models that are **consistent, normalized, predictable, and documented**. They must map clearly to API contracts and not include undocumented fields.
+
+## Naming and Structure
+- Use **consistent naming conventions** for entities and attributes.
+- Entities must align to business domains (User, FamilyUnit, Memory, Role, Preferences).
+- All fields must be described in accompanying documentation.
+
+## Validation & Constraints
+- Agents must enforce **strict field validation** (type, presence, format).
+- Relationships must be explicitly defined and documented.
+- Multi-value or flexible fields (e.g., preferences) require structured documentation.
+
+## Documentation Requirements
+- Every entity must have a **clear description**, purpose, and list of fields with constraints.
+- Updates to models require updates to documentation.
+- Agents must reference authoritative schema docs when generating or altering code.
+
+## API Alignment
+- Models must **directly correspond** to API responses and requests.
+- Do not return or persist undocumented fields.
+- Agents must ensure models support frontend expectations and integrations.
+
+## Change Discipline
+- Breaking changes must be versioned and described.
+- Agents should not perform silent migrations or implicit schema updates.
+
+## Structured Data Principles
+- Models must reflect business intent and be **easily consumable by analytics and intelligence layers**.
+- Naming, types, and relationships must support clear interpretation.
+
+# End of Data Model Rules

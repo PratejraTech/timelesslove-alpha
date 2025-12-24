@@ -57,21 +57,121 @@ def sample_family_unit_id():
 @pytest.fixture
 def sample_access_token(sample_user_id, sample_family_unit_id):
     """Sample JWT access token for testing."""
-    from app.utils.jwt import create_access_token
+    from app.utils.jwt import create_access_token, JWTConfig
+
+    # Create test config with long expiration for testing
+    test_config = JWTConfig()
+    test_config.access_token_expire_minutes = 525600  # 1 year for testing
+    test_config.secret_key = "test_jwt_secret_key_minimum_32_bytes_long"
+
     return create_access_token(
         sample_user_id,
         "adult",
-        sample_family_unit_id
+        sample_family_unit_id,
+        config=test_config
     )
 
 
 @pytest.fixture
 def sample_refresh_token(sample_user_id, sample_family_unit_id):
     """Sample JWT refresh token for testing."""
-    from app.utils.jwt import create_refresh_token
+    from app.utils.jwt import create_refresh_token, JWTConfig
+
+    # Create test config with long expiration for testing
+    test_config = JWTConfig()
+    test_config.refresh_token_expire_days = 365  # 1 year for testing
+    test_config.secret_key = "test_jwt_secret_key_minimum_32_bytes_long"
+
     return create_refresh_token(
         sample_user_id,
         "adult",
-        sample_family_unit_id
+        sample_family_unit_id,
+        config=test_config
+    )
+
+
+@pytest.fixture
+def sample_teen_token(sample_user_id, sample_family_unit_id):
+    """Sample JWT token for teen user."""
+    from app.utils.jwt import create_access_token, JWTConfig
+
+    test_config = JWTConfig()
+    test_config.access_token_expire_minutes = 525600
+    test_config.secret_key = "test_jwt_secret_key_minimum_32_bytes_long"
+
+    return create_access_token(
+        sample_user_id,
+        "teen",
+        sample_family_unit_id,
+        config=test_config
+    )
+
+
+@pytest.fixture
+def sample_child_token(sample_user_id, sample_family_unit_id):
+    """Sample JWT token for child user."""
+    from app.utils.jwt import create_access_token, JWTConfig
+
+    test_config = JWTConfig()
+    test_config.access_token_expire_minutes = 525600
+    test_config.secret_key = "test_jwt_secret_key_minimum_32_bytes_long"
+
+    return create_access_token(
+        sample_user_id,
+        "child",
+        sample_family_unit_id,
+        config=test_config
+    )
+
+
+@pytest.fixture
+def sample_grandparent_token(sample_user_id, sample_family_unit_id):
+    """Sample JWT token for grandparent user."""
+    from app.utils.jwt import create_access_token, JWTConfig
+
+    test_config = JWTConfig()
+    test_config.access_token_expire_minutes = 525600
+    test_config.secret_key = "test_jwt_secret_key_minimum_32_bytes_long"
+
+    return create_access_token(
+        sample_user_id,
+        "grandparent",
+        sample_family_unit_id,
+        config=test_config
+    )
+
+
+@pytest.fixture
+def sample_pet_token(sample_user_id, sample_family_unit_id):
+    """Sample JWT token for pet user."""
+    from app.utils.jwt import create_access_token, JWTConfig
+
+    test_config = JWTConfig()
+    test_config.access_token_expire_minutes = 525600
+    test_config.secret_key = "test_jwt_secret_key_minimum_32_bytes_long"
+
+    return create_access_token(
+        sample_user_id,
+        "pet",
+        sample_family_unit_id,
+        config=test_config
+    )
+
+
+@pytest.fixture
+def different_family_token():
+    """Sample JWT token for different family unit."""
+    from app.utils.jwt import create_access_token, JWTConfig
+    from uuid import uuid4
+
+    test_config = JWTConfig()
+    test_config.access_token_expire_minutes = 525600
+    test_config.secret_key = "test_jwt_secret_key_minimum_32_bytes_long"
+
+    return create_access_token(
+        str(uuid4()),
+        "adult",
+        str(uuid4()),  # Different family unit
+        config=test_config
     )
 

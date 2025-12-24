@@ -222,8 +222,13 @@ class TestCheckpointerInitialization:
             # Setup mocks
             mock_pool = AsyncMock()
             mock_conn = AsyncMock()
-            mock_pool.connection.return_value.__aenter__.return_value = mock_conn
-            mock_pool.connection.return_value.__aexit__ = AsyncMock()
+
+            # Create a mock context manager for pool.connection()
+            mock_context_manager = AsyncMock()
+            mock_context_manager.__aenter__ = AsyncMock(return_value=mock_conn)
+            mock_context_manager.__aexit__ = AsyncMock(return_value=None)
+            mock_pool.connection = Mock(return_value=mock_context_manager)
+
             MockPool.return_value = mock_pool
 
             mock_saver = AsyncMock()

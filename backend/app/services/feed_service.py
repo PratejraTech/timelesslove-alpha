@@ -5,7 +5,7 @@ Service for memory feed operations with engagement-based ordering.
 from uuid import UUID
 from typing import List, Optional, Dict
 from datetime import datetime, timedelta
-from app.db.supabase import get_supabase_admin
+from app.db.supabase import get_supabase_service_client
 from app.models.feed import MemoryEngagement
 from app.schemas.feed import FeedFilterParams, FeedPaginationParams, MemoryFeedItem
 from app.services.memory_service import MemoryService
@@ -23,7 +23,7 @@ class FeedService:
     COMMENT_WEIGHT = 2.0
     
     def __init__(self):
-        self.supabase = get_supabase_admin()
+        self.supabase = get_supabase_service_client()
         self.memory_service = MemoryService()
         self.reaction_service = ReactionService()
         self.comment_service = CommentService()

@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 from typing import Dict, Any, Optional
 from datetime import datetime
 import logging
-from app.db.supabase import get_supabase_admin
+from app.db.supabase import get_supabase_service_client
 from app.models.analytics import AnalyticsEvent, AnalyticsMetric
 
 
@@ -17,7 +17,7 @@ class AnalyticsService:
     """Service for analytics operations."""
     
     def __init__(self):
-        self.supabase = get_supabase_admin()
+        self.supabase = get_supabase_service_client()
     
     async def emit_event(
         self,
@@ -117,11 +117,11 @@ class AnalyticsService:
             
             # Insert into database
             result = self.supabase.table("analytics_metrics").insert(metric_data).execute()
-            
-            if not result.data:
+
+            if not result.data or len(result.data) == 0:
                 logger.error(f"Failed to insert analytics metric: {metric_name}")
                 return uuid4()
-            
+
             # Also log to structured logging
             logger.info(
                 "Analytics metric recorded",
@@ -132,8 +132,20 @@ class AnalyticsService:
                     "labels": labels or {}
                 }
             )
-            
-            return UUID(result.data[0]["id"])
+
+            # Extract ID from response - handle different response formats
+            inserted_row = result.data[0]
+            if isinstance(inserted_row, dict) and "id" in inserted_row:
+                id_value = inserted_row["id"]
+                if isinstance(id_value, str):
+                    return UUID(id_value)
+                else:
+                    # Convert to string if needed
+                    return UUID(str(id_value))
+            else:
+                # Fallback if response format is unexpected
+                logger.warning(f"Unexpected response format for analytics metric: {inserted_row}")
+                return uuid4()
             
         except Exception as e:
             # Don't fail the request if metric logging fails

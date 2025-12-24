@@ -30,7 +30,8 @@ class TestSupabaseJWTVerifier:
         verifier = SupabaseJWTVerifier()
 
         # Create a valid Supabase-style token
-        now = datetime.utcnow()
+        from datetime import timezone
+        now = datetime.now(timezone.utc)
         payload = {
             "sub": "550e8400-e29b-41d4-a716-446655440000",
             "email": "test@example.com",

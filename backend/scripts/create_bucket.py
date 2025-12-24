@@ -12,7 +12,7 @@ backend_dir = Path(__file__).parent.parent
 sys.path.insert(0, str(backend_dir))
 
 try:
-    from app.db.supabase import get_supabase_admin
+    from app.db.supabase import get_supabase_service_client
     from app.config import get_settings
     from supabase import Client
 except ImportError as e:
@@ -25,7 +25,7 @@ def create_bucket(bucket_name: str, public: bool = False) -> bool:
     """Create a storage bucket."""
     try:
         settings = get_settings()
-        supabase = get_supabase_admin()
+        supabase = get_supabase_service_client()
         
         # Check if bucket already exists
         try:

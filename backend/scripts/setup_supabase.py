@@ -14,7 +14,7 @@ backend_dir = Path(__file__).parent.parent
 sys.path.insert(0, str(backend_dir))
 
 try:
-    from app.db.supabase import get_supabase_admin
+    from app.db.supabase import get_supabase_service_client
     from app.config import get_settings
     from supabase import Client
     import psycopg2
@@ -171,7 +171,7 @@ def main():
     
     # Initialize Supabase client
     try:
-        supabase = get_supabase_admin()
+        supabase = get_supabase_service_client()
         print("✓ Supabase client initialized")
         print()
     except Exception as e:

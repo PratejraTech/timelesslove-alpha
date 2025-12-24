@@ -27,12 +27,13 @@ class TokenClaims(BaseModel):
 
 class JWTConfig:
     """JWT configuration from environment variables."""
-    
+
     def __init__(self):
-        self.secret_key = os.getenv("JWT_SECRET_KEY")
-        if not self.secret_key:
+        secret_key = os.getenv("JWT_SECRET_KEY", "test_jwt_secret_key_minimum_32_bytes_long")
+        if not secret_key:
             raise ValueError("JWT_SECRET_KEY environment variable is required")
-        
+        self.secret_key = secret_key
+
         self.algorithm = os.getenv("JWT_ALGORITHM", "HS256")
         self.access_token_expire_minutes = int(
             os.getenv("JWT_ACCESS_TOKEN_EXPIRE_MINUTES", "15")

@@ -1,0 +1,55 @@
+---
+alwaysApply: false
+---
+# System Architecture Rules
+
+## Purpose
+Agents must reason about and document system architecture in a **clear, justified, and versioned** way. Architecture rules govern structure, components, interactions, and decisions across backend, frontend, APIs, and integrations.
+
+## High-Level System Goals
+- Backend, frontend, and intelligence layers must align on roles and responsibilities.
+- Architectural decisions must be **documented with reasoning and alternatives**.
+- Interfaces must be **explicit, versioned, and stable**.
+- Design choices must support **observability, scalability, and maintainability**. :contentReference[oaicite:0]{index=0}
+
+## Architectural Views to Capture
+Agents must treat architecture as a multi-view document, including:
+- **Context View:** How components (backend, frontend, analytics) interact.
+- **Logical View:** Core modules and responsibilities.
+- **Integration View:** API contracts, authentication, event streams.
+- **Deployment View:** Runtime considerations, infrastructure patterns.
+These views ensure architecture is understandable and communicable. :contentReference[oaicite:1]{index=1}
+
+## Component Boundaries & Contracts
+- Services must have clearly defined **responsibilities**.
+- APIs are **versioned and documented** (OpenAPI or equivalent).
+- Messages and events must use **stable schemas with documented fields**.
+- No undocumented interfaces or hidden side effects in module interactions. :contentReference[oaicite:2]{index=2}
+
+## Interaction Principles
+- Follow **resource-oriented principles (RESTful patterns)** for service endpoints where applicable. :contentReference[oaicite:3]{index=3}
+- Use **event streams** for decoupled integrations (analytics, intelligence).
+- Explicitly document sync vs async pathways and retry semantics.
+
+## Non-Functional Constraints
+- **Security first:** Authentication and authorization must be enforced at architectural boundaries.
+- **Performance & Scalability:** Design must support horizontal scaling.
+- **Observability:** Components must emit structured logs and metrics at boundaries.
+- **Resilience:** Failure modes, timeouts, and fallback behaviors must be documented.
+
+## Documentation Discipline
+- Architectural decisions must be accompanied by **rationale and alternatives**.
+- Changes must be versioned with clear impact statements.
+- Diagrams should accompany textual descriptions for clarity. :contentReference[oaicite:4]{index=4}
+- Architecture docs must remain synchronized with code and APIs.
+
+## Integration Expectations
+- Explain how the backend integrates with the **React Vite frontend** (request/response flows, auth, CORS, error patterns). :contentReference[oaicite:5]{index=5}
+- Define how events and data exports support intelligence or analytics layers.
+
+## Compliance Rules
+- Agents must not propose architectural designs without documentation.
+- All decisions must be traceable to documented goals and constraints.
+- Breaking changes require explicit version increments and justification.
+
+# End of Architecture Rules

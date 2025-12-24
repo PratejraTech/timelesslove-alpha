@@ -37,14 +37,22 @@ class TestJWTUtilities:
     
     def test_decode_token(self, sample_user_id, sample_family_unit_id):
         """Test token decoding."""
+        from app.utils.jwt import JWTConfig
+
+        # Use test config with long expiration
+        test_config = JWTConfig()
+        test_config.access_token_expire_minutes = 525600  # 1 year
+        test_config.secret_key = "test_jwt_secret_key_minimum_32_bytes_long"
+
         token = create_access_token(
             sample_user_id,
             "adult",
-            sample_family_unit_id
+            sample_family_unit_id,
+            config=test_config
         )
-        
-        claims = decode_token(token, expected_type="access")
-        
+
+        claims = decode_token(token, config=test_config, expected_type="access")
+
         assert claims["sub"] == sample_user_id
         assert claims["role"] == "adult"
         assert claims["family_unit_id"] == sample_family_unit_id
@@ -55,14 +63,22 @@ class TestJWTUtilities:
     
     def test_decode_token_wrong_type(self, sample_user_id, sample_family_unit_id):
         """Test token decoding with wrong type."""
+        from app.utils.jwt import JWTConfig
+
+        # Use test config with long expiration
+        test_config = JWTConfig()
+        test_config.access_token_expire_minutes = 525600  # 1 year
+        test_config.secret_key = "test_jwt_secret_key_minimum_32_bytes_long"
+
         token = create_access_token(
             sample_user_id,
             "adult",
-            sample_family_unit_id
+            sample_family_unit_id,
+            config=test_config
         )
-        
+
         with pytest.raises(ValueError, match="Token type mismatch"):
-            decode_token(token, expected_type="refresh")
+            decode_token(token, config=test_config, expected_type="refresh")
     
     def test_decode_invalid_token(self):
         """Test decoding invalid token."""
@@ -310,18 +326,34 @@ class TestChildProvisioning:
     """Test child account provisioning."""
     
     @pytest.mark.asyncio
+    @patch('app.api.v1.auth.require_child_provision_permission')
     @patch('app.api.v1.auth.get_supabase_service_client')
     @patch('app.api.v1.auth.create_user_profile')
     async def test_provision_child_success(
         self,
         mock_create_profile,
         mock_supabase_client,
+        mock_require_permission,
         client,
         sample_access_token,
         sample_family_unit_id
     ):
         """Test successful child provisioning."""
         # Setup mocks
+        from app.utils.jwt import TokenClaims
+
+        # Mock the permission check to return a valid user
+        mock_user = TokenClaims(
+            sub="550e8400-e29b-41d4-a716-446655440000",
+            role="adult",
+            family_unit_id=str(sample_family_unit_id),
+            iat=1234567890,
+            exp=1234567890 + 3600,
+            jti="test-jti",
+            type="access"
+        )
+        mock_require_permission.return_value = mock_user
+
         mock_supabase = Mock()
         mock_supabase.auth.sign_up.return_value = Mock(
             user=Mock(id="770e8400-e29b-41d4-a716-446655440000")
@@ -360,6 +392,6 @@ class TestChildProvisioning:
                 "display_name": "Child User"
             }
         )
-        
-        assert response.status_code == status.HTTP_403_FORBIDDEN
+
+        assert response.status_code == status.HTTP_401_UNAUTHORIZED
 

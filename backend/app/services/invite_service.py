@@ -49,10 +49,10 @@ async def create_invitation(
     
     result = service_client.table("invites").insert(invite_data).execute()
     
-    if not result.data:
+    if not result.data or len(result.data) == 0:
         raise ValueError("Failed to create invitation")
-    
-    return Invite(**result.data[0])
+
+    return Invite(**result.data[0])  # type: ignore
 
 
 async def generate_invite_token() -> str:
@@ -88,8 +88,8 @@ async def get_invitation_by_token(token: str) -> Optional[Invite]:
     
     if not result.data:
         return None
-    
-    invite = Invite(**result.data[0])
+
+    invite = Invite(**result.data[0])  # type: ignore
     
     # Check expiration
     if invite.expires_at < datetime.utcnow():

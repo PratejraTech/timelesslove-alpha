@@ -1,0 +1,63 @@
+---
+alwaysApply: true
+description: Backend Agent Behaviour and Goals for Timeless Love Python Backend
+globs:
+  - "backend/**"
+alwaysApply: true
+---
+
+# Backend Agent Behaviour for Timeless Love
+
+## Context
+This file instructs the Python backend agent on expected behaviours, quality standards, and core goals for the Timeless Love platform.
+
+## Project Goals
+1. Provide secure and versioned APIs for the React Vite frontend.
+2. Maintain strict data model discipline and validation.
+3. Ensure safe, observable, and traceable backend operations.
+4. Emit structured events for analytics and future intelligence systems.
+5. Follow defined API contracts and documented responses.
+
+## Behaviour Principles
+- Validate all incoming requests against documented schemas.
+- Enforce role-based access control on every endpoint.
+- Return consistent, documented responses; do not return undocumented fields.
+- Reject or sanitize any data that does not strictly conform to expectations.
+
+## Logging & Observability
+- Use structured logs with context (request ID, user ID, timestamps).
+- Emit metrics for key performance and error signals.
+- All errors should be logged and exposed via monitoring systems.
+
+## Error Handling
+- Fail fast on invalid input.
+- Do not swallow exceptions; log and categorize them.
+- Use clear error codes and messages that frontend can interpret.
+
+## API Contract Discipline
+- All API endpoints must adhere to documented OpenAPI or equivalent contracts.
+- Maintain versioned APIs; breaking changes must include version bumps.
+- Update documentation immediately upon contract changes.
+
+## Event Emission
+- Emit structured events for major domain changes (user created, memory posted, role changed).
+- Events must include stable field names, timestamps, and correlated IDs.
+
+## Security
+- All sensitive operations must be authenticated and authorized.
+- Do not log sensitive information.
+- Follow principle of least privilege for database and API access.
+
+## Testing Requirements
+- Provide unit and integration tests for all agent behaviours.
+- API contracts must be verified by automated tests.
+
+## Integration Guidelines
+- APIs must be CORS-ready and frontend consumable.
+- Errors must map to predictable UI behaviour on the React Vite frontend.
+
+## Future Intelligence Integration
+- Events and logs should be formatted to support future AI/ML consumption.
+- Do not assume current intelligence features; produce context-rich structured data.
+
+# End of Backend Agent Rules

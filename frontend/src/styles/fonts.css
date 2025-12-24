@@ -1,0 +1,13 @@
+/**
+ * Legacy Design System - Font Imports
+ * Editorial serif (Playfair Display) + Variable sans (Inter)
+ */
+
+/* Playfair Display - Editorial Serif for Headers */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&display=swap');
+
+/* Inter Variable - Sans-serif for Body */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+/* JetBrains Mono - Monospace (optional) */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');

@@ -378,3 +378,42 @@ async def get_family_memories(
     
     return [Memory(**item) for item in result.data]
 
+
+class MemoryService:
+    """Service class for memory operations."""
+    
+    def __init__(self):
+        self.supabase = get_supabase_service_client()
+    
+    async def create_memory(self, *args, **kwargs):
+        return await create_memory(*args, **kwargs)
+    
+    async def get_memory_by_id(self, *args, **kwargs):
+        return await get_memory_by_id(*args, **kwargs)
+    
+    async def get_memory_with_media(self, *args, **kwargs):
+        return await get_memory_with_media(*args, **kwargs)
+    
+    async def update_memory(self, *args, **kwargs):
+        return await update_memory(*args, **kwargs)
+    
+    async def delete_memory(self, *args, **kwargs):
+        return await delete_memory(*args, **kwargs)
+    
+    async def create_media(self, *args, **kwargs):
+        return await create_media(*args, **kwargs)
+    
+    async def get_media_by_id(self, *args, **kwargs):
+        return await get_media_by_id(*args, **kwargs)
+    
+    async def get_media_by_memory_id(self, *args, **kwargs):
+        return await get_media_by_memory_id(*args, **kwargs)
+    
+    async def delete_media(self, *args, **kwargs):
+        return await delete_media(*args, **kwargs)
+    
+    async def update_media_processing_status(self, *args, **kwargs):
+        return await update_media_processing_status(*args, **kwargs)
+    
+    async def get_family_memories(self, *args, **kwargs):
+        return await get_family_memories(*args, **kwargs)

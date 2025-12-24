@@ -1,0 +1,37 @@
+---
+alwaysApply: true
+title: Adaptor Development Rules
+description: |
+  Rules for developing an adaptor layer responsible for interfacing between the frontend (e.g. React Vite) and backend (e.g. Python API) systems.
+---
+
+principles:
+  - The adaptor must provide a clear and well-documented interface between frontend and backend.
+  - All data passed through the adaptor must be validated and normalized according to shared, versioned schemas.
+  - The adaptor must not leak backend implementation details to the frontend.
+  - Explicitly map frontend requests and responses to backend API calls and responses.
+  - Handle API versioning and contract adaptation where needed.
+  - Translate backend errors and statuses into frontend-consumable error codes/messages.
+  - Sanitize all inputs and outputs to prevent injection or information leakage.
+  - Log and emit structured events for all significant adaptor layer operations (request, response, error).
+  - The adaptor must not persist or cache data unless explicitly required by architecture.
+  - All adaptor operations must be covered by unit and integration tests.
+
+security:
+  - Enforce authentication and authorization boundaries as required by backend.
+  - Do not expose any secrets, tokens, or internal error details to the frontend.
+  - Adhere to the principle of least privilege when accessing backend systems.
+
+documentation:
+  - All adaptor endpoints, data models, and transformation rules must be documented.
+  - Maintain up-to-date diagrams or tables mapping frontend API to backend contract.
+
+testing:
+  - Provide contract and integration tests to ensure the adaptor correctly transforms and transmits all supported request and response types.
+  - Include regression tests for all translation and validation logic.
+
+versioning:
+  - Adaptor must support versioned APIs/interfaces, with mechanisms to deprecate and migrate endpoints safely.
+  - Breaking changes require migration guides and explicit version increment.
+
+---

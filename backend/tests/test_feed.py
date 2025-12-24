@@ -19,10 +19,11 @@ client = TestClient(app)
 @pytest.fixture
 def mock_current_user():
     """Mock current user."""
+    from app.models.user import CurrentUser
     return CurrentUser(
         user_id=uuid4(),
-        family_unit_id=uuid4(),
         role="adult",
+        family_unit_id=uuid4(),
         email="test@example.com"
     )
 
@@ -35,19 +36,16 @@ def mock_memory_id():
 
 class TestReactions:
     """Tests for reaction endpoints."""
-    
-    @patch("app.api.v1.feed.get_current_user")
+
     @patch("app.api.v1.feed.ReactionService")
-    def test_create_reaction(self, mock_service_class, mock_get_user, mock_current_user, mock_memory_id):
+    def test_create_reaction(self, mock_service_class, mock_memory_id, sample_access_token):
         """Test creating a reaction."""
-        mock_get_user.return_value = mock_current_user
-        
         mock_service = Mock()
         mock_service.create_reaction = AsyncMock()
         mock_reaction = Mock()
         mock_reaction.id = uuid4()
         mock_reaction.memory_id = mock_memory_id
-        mock_reaction.user_id = mock_current_user.user_id
+        mock_reaction.user_id = uuid4()  # sample user id
         mock_reaction.emoji = "👍"
         mock_reaction.created_at = Mock()
         mock_reaction.created_at.isoformat = Mock(return_value="2024-01-01T00:00:00")
@@ -55,47 +53,40 @@ class TestReactions:
         mock_reaction.updated_at.isoformat = Mock(return_value="2024-01-01T00:00:00")
         mock_service.create_reaction.return_value = mock_reaction
         mock_service_class.return_value = mock_service
-        
+
         response = client.post(
             f"/api/v1/feed/memories/{mock_memory_id}/reactions",
             json={"emoji": "👍"},
-            headers={"Authorization": "Bearer test_token"}
+            headers={"Authorization": f"Bearer {sample_access_token}"}
         )
-        
+
         assert response.status_code == 200
         assert response.json()["emoji"] == "👍"
         mock_service.create_reaction.assert_called_once()
     
-    @patch("app.api.v1.feed.get_current_user")
     @patch("app.api.v1.feed.ReactionService")
-    def test_create_reaction_invalid_emoji(self, mock_service_class, mock_get_user, mock_current_user, mock_memory_id):
+    def test_create_reaction_invalid_emoji(self, mock_service_class, mock_memory_id, sample_access_token):
         """Test creating a reaction with invalid emoji."""
-        mock_get_user.return_value = mock_current_user
-        
         response = client.post(
             f"/api/v1/feed/memories/{mock_memory_id}/reactions",
             json={"emoji": "invalid"},
-            headers={"Authorization": "Bearer test_token"}
+            headers={"Authorization": f"Bearer {sample_access_token}"}
         )
-        
+
         assert response.status_code == 422  # Validation error
     
-    @patch("app.api.v1.feed.get_current_user")
     @patch("app.api.v1.feed.ReactionService")
-    def test_delete_reaction(self, mock_service_class, mock_get_user, mock_current_user, mock_memory_id):
+    def test_delete_reaction(self, mock_service_class, mock_memory_id, sample_access_token):
         """Test deleting a reaction."""
-        mock_get_user.return_value = mock_current_user
-        
         mock_service = Mock()
         mock_service.delete_reaction = AsyncMock()
         mock_service_class.return_value = mock_service
-        
-        reaction_id = uuid4()
+
         response = client.delete(
-            f"/api/v1/feed/memories/{mock_memory_id}/reactions/{reaction_id}",
-            headers={"Authorization": "Bearer test_token"}
+            f"/api/v1/feed/memories/{mock_memory_id}/reactions/1",
+            headers={"Authorization": f"Bearer {sample_access_token}"}
         )
-        
+
         assert response.status_code == 200
         mock_service.delete_reaction.assert_called_once()
 
@@ -103,12 +94,12 @@ class TestReactions:
 class TestComments:
     """Tests for comment endpoints."""
     
-    @patch("app.api.v1.feed.get_current_user")
+    @patch("app.api.v1.feed.exclude_pets_for_current_user")
     @patch("app.api.v1.feed.CommentService")
-    def test_create_comment(self, mock_service_class, mock_get_user, mock_current_user, mock_memory_id):
+    def test_create_comment(self, mock_service_class, mock_exclude_pets, mock_current_user, mock_memory_id):
         """Test creating a comment."""
-        mock_get_user.return_value = mock_current_user
-        
+        mock_exclude_pets.return_value = mock_current_user
+
         mock_service = Mock()
         mock_service.create_comment = AsyncMock()
         mock_comment = Mock()
@@ -135,11 +126,11 @@ class TestComments:
         assert response.json()["content"] == "Test comment"
         mock_service.create_comment.assert_called_once()
     
-    @patch("app.api.v1.feed.get_current_user")
+    @patch("app.api.v1.feed.exclude_pets_for_current_user")
     @patch("app.api.v1.feed.CommentService")
-    def test_create_comment_empty_content(self, mock_service_class, mock_get_user, mock_current_user, mock_memory_id):
+    def test_create_comment_empty_content(self, mock_service_class, mock_exclude_pets, mock_current_user, mock_memory_id):
         """Test creating a comment with empty content."""
-        mock_get_user.return_value = mock_current_user
+        mock_exclude_pets.return_value = mock_current_user
         
         response = client.post(
             f"/api/v1/feed/memories/{mock_memory_id}/comments",
@@ -149,12 +140,12 @@ class TestComments:
         
         assert response.status_code == 422  # Validation error
     
-    @patch("app.api.v1.feed.get_current_user")
+    @patch("app.api.v1.feed.exclude_pets_for_current_user")
     @patch("app.api.v1.feed.CommentService")
-    def test_update_comment(self, mock_service_class, mock_get_user, mock_current_user, mock_memory_id):
+    def test_update_comment(self, mock_service_class, mock_exclude_pets, mock_current_user, mock_memory_id):
         """Test updating a comment."""
-        mock_get_user.return_value = mock_current_user
-        
+        mock_exclude_pets.return_value = mock_current_user
+
         mock_service = Mock()
         mock_service.update_comment = AsyncMock()
         mock_comment = Mock()
@@ -186,7 +177,7 @@ class TestComments:
 class TestFeed:
     """Tests for feed endpoint."""
     
-    @patch("app.api.v1.feed.get_current_user")
+    @patch("app.api.v1.feed.get_current_user_model")
     @patch("app.api.v1.feed.FeedService")
     def test_get_feed(self, mock_service_class, mock_get_user, mock_current_user):
         """Test getting the feed."""
@@ -211,7 +202,7 @@ class TestFeed:
         assert "items" in response.json()
         mock_service.get_feed.assert_called_once()
     
-    @patch("app.api.v1.feed.get_current_user")
+    @patch("app.api.v1.feed.get_current_user_model")
     @patch("app.api.v1.feed.FeedService")
     def test_get_feed_with_filters(self, mock_service_class, mock_get_user, mock_current_user):
         """Test getting the feed with filters."""

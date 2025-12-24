@@ -5,7 +5,7 @@ Service for managing memory comments.
 from uuid import UUID
 from typing import List, Optional
 from datetime import datetime
-from app.db.supabase import get_supabase_admin
+from app.db.supabase import get_supabase_service_client
 from app.models.feed import MemoryComment, CommentWithReplies
 from app.schemas.feed import CreateCommentRequest, UpdateCommentRequest
 from app.services.memory_service import MemoryService
@@ -17,7 +17,7 @@ class CommentService:
     MAX_NESTING_DEPTH = 3
     
     def __init__(self):
-        self.supabase = get_supabase_admin()
+        self.supabase = get_supabase_service_client()
         self.memory_service = MemoryService()
     
     async def create_comment(
