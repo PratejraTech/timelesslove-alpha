@@ -2,6 +2,14 @@
 Pytest configuration and fixtures for testing.
 """
 
+import os
+
+# Set test JWT secret BEFORE importing app modules
+os.environ["JWT_SECRET_KEY"] = "test_jwt_secret_key_minimum_32_bytes_long"
+os.environ["JWT_ALGORITHM"] = "HS256"
+os.environ["JWT_ACCESS_TOKEN_EXPIRE_MINUTES"] = "15"
+os.environ["JWT_REFRESH_TOKEN_EXPIRE_DAYS"] = "7"
+
 import pytest
 from fastapi.testclient import TestClient
 from unittest.mock import Mock, patch
@@ -174,4 +182,6 @@ def different_family_token():
         str(uuid4()),  # Different family unit
         config=test_config
     )
+
+
 

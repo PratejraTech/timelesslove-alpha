@@ -159,24 +159,32 @@ class RequestTransformer:
     def _normalize_date(self, value: Any) -> Optional[str]:
         """
         Normalize date to ISO date string (YYYY-MM-DD).
-        
+
         Args:
             value: Date value (string, date, datetime, or None)
-        
+
         Returns:
             ISO date string or None
         """
         if value is None:
             return None
-        
+
         # Already in YYYY-MM-DD format
         if isinstance(value, str) and re.match(r"^\d{4}-\d{2}-\d{2}$", value):
             return value
-        
+
+        # Datetime object - convert to date
+        if isinstance(value, datetime):
+            return value.date().isoformat()
+
+        # Date object
+        if isinstance(value, date):
+            return value.isoformat()
+
         # Parse datetime string
         if isinstance(value, str):
             try:
-                # Try parsing as datetime
+                # Try parsing as datetime (with or without timezone)
                 dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
                 return dt.date().isoformat()
             except (ValueError, AttributeError):
@@ -186,15 +194,7 @@ class RequestTransformer:
                     return d.date().isoformat()
                 except ValueError:
                     return None
-        
-        # Date object
-        if isinstance(value, date):
-            return value.isoformat()
-        
-        # Datetime object
-        if isinstance(value, datetime):
-            return value.date().isoformat()
-        
+
         return None
     
     def _normalize_datetime(self, value: Any) -> Optional[str]:

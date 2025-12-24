@@ -326,63 +326,70 @@ class TestChildProvisioning:
     """Test child account provisioning."""
     
     @pytest.mark.asyncio
-    @patch('app.api.v1.auth.require_child_provision_permission')
     @patch('app.api.v1.auth.get_supabase_service_client')
     @patch('app.api.v1.auth.create_user_profile')
     async def test_provision_child_success(
         self,
         mock_create_profile,
         mock_supabase_client,
-        mock_require_permission,
         client,
+        sample_user_id,
         sample_access_token,
         sample_family_unit_id
     ):
         """Test successful child provisioning."""
         # Setup mocks
         from app.utils.jwt import TokenClaims
+        from app.dependencies import get_current_user
+        from app.main import app
 
-        # Mock the permission check to return a valid user
-        mock_user = TokenClaims(
-            sub="550e8400-e29b-41d4-a716-446655440000",
-            role="adult",
-            family_unit_id=str(sample_family_unit_id),
-            iat=1234567890,
-            exp=1234567890 + 3600,
-            jti="test-jti",
-            type="access"
-        )
-        mock_require_permission.return_value = mock_user
+        # Override the get_current_user dependency to return a valid adult user
+        async def override_get_current_user():
+            return TokenClaims(
+                sub=sample_user_id,
+                role="adult",
+                family_unit_id=str(sample_family_unit_id),
+                iat=1234567890,
+                exp=1234567890 + 3600,
+                jti="test-jti",
+                type="access"
+            )
 
-        mock_supabase = Mock()
-        mock_supabase.auth.sign_up.return_value = Mock(
-            user=Mock(id="770e8400-e29b-41d4-a716-446655440000")
-        )
-        mock_supabase_client.return_value = mock_supabase
-        
-        mock_create_profile.return_value = Mock(
-            id="770e8400-e29b-41d4-a716-446655440000",
-            role="child",
-            family_unit_id=sample_family_unit_id
-        )
-        
-        # Make request
-        response = client.post(
-            "/api/v1/auth/provision/child",
-            headers={"Authorization": f"Bearer {sample_access_token}"},
-            json={
-                "display_name": "Child User",
-                "email": "child@example.com"
-            }
-        )
-        
-        # Assertions
-        assert response.status_code == status.HTTP_201_CREATED
-        data = response.json()
-        assert "user_id" in data
-        assert "username" in data
-        assert "password" in data
-        assert data["family_unit_id"] == sample_family_unit_id
+        app.dependency_overrides[get_current_user] = override_get_current_user
+
+        try:
+            mock_supabase = Mock()
+            mock_supabase.auth.sign_up.return_value = Mock(
+                user=Mock(id="770e8400-e29b-41d4-a716-446655440000")
+            )
+            mock_supabase_client.return_value = mock_supabase
+
+            mock_create_profile.return_value = Mock(
+                id="770e8400-e29b-41d4-a716-446655440000",
+                role="child",
+                family_unit_id=sample_family_unit_id
+            )
+
+            # Make request
+            response = client.post(
+                "/api/v1/auth/provision/child",
+                headers={"Authorization": f"Bearer {sample_access_token}"},
+                json={
+                    "display_name": "Child User",
+                    "email": "child@example.com"
+                }
+            )
+
+            # Assertions
+            assert response.status_code == status.HTTP_201_CREATED
+            data = response.json()
+            assert "user_id" in data
+            assert "username" in data
+            assert "password" in data
+            assert data["family_unit_id"] == sample_family_unit_id
+        finally:
+            # Clean up dependency override
+            app.dependency_overrides.clear()
     
     def test_provision_child_unauthorized(self, client):
         """Test child provisioning without authentication."""

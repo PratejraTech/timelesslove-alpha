@@ -176,6 +176,7 @@ class TestCheckpointerInitialization:
         import app.db.graph_db as graph_db
 
         graph_db._checkpointer = None
+        graph_db._pool = None
 
         with patch("app.db.graph_db.AsyncConnectionPool") as MockPool, patch(
             "app.db.graph_db.PostgresSaver"
@@ -184,7 +185,13 @@ class TestCheckpointerInitialization:
             # Setup mocks
             mock_pool = AsyncMock()
             mock_conn = AsyncMock()
-            mock_pool.connection.return_value.__aenter__.return_value = mock_conn
+
+            # Create a properly async context manager for pool.connection()
+            mock_context_manager = AsyncMock()
+            mock_context_manager.__aenter__ = AsyncMock(return_value=mock_conn)
+            mock_context_manager.__aexit__ = AsyncMock(return_value=None)
+            mock_pool.connection = Mock(return_value=mock_context_manager)
+
             MockPool.return_value = mock_pool
 
             mock_saver = AsyncMock()
@@ -267,8 +274,13 @@ class TestCheckpointerInitialization:
 
             mock_pool = AsyncMock()
             mock_conn = AsyncMock()
-            mock_pool.connection.return_value.__aenter__.return_value = mock_conn
-            mock_pool.connection.return_value.__aexit__ = AsyncMock()
+
+            # Create a properly async context manager for pool.connection()
+            mock_context_manager = AsyncMock()
+            mock_context_manager.__aenter__ = AsyncMock(return_value=mock_conn)
+            mock_context_manager.__aexit__ = AsyncMock(return_value=None)
+            mock_pool.connection = Mock(return_value=mock_context_manager)
+
             MockPool.return_value = mock_pool
 
             mock_saver = AsyncMock()
@@ -327,8 +339,13 @@ class TestDatabaseConnection:
         with patch("app.db.graph_db.AsyncConnectionPool") as MockPool:
             mock_pool = AsyncMock()
             mock_conn = AsyncMock()
-            mock_pool.connection.return_value.__aenter__.return_value = mock_conn
-            mock_pool.connection.return_value.__aexit__ = AsyncMock()
+
+            # Create a properly async context manager for pool.connection()
+            mock_context_manager = AsyncMock()
+            mock_context_manager.__aenter__ = AsyncMock(return_value=mock_conn)
+            mock_context_manager.__aexit__ = AsyncMock(return_value=None)
+            mock_pool.connection = Mock(return_value=mock_context_manager)
+
             MockPool.return_value = mock_pool
 
             # Use context manager
@@ -363,9 +380,14 @@ class TestIntegration:
             # Setup mocks
             mock_pool = AsyncMock()
             mock_conn = AsyncMock()
-            mock_pool.connection.return_value.__aenter__.return_value = mock_conn
-            mock_pool.connection.return_value.__aexit__ = AsyncMock()
+
+            # Create a properly async context manager for pool.connection()
+            mock_context_manager = AsyncMock()
+            mock_context_manager.__aenter__ = AsyncMock(return_value=mock_conn)
+            mock_context_manager.__aexit__ = AsyncMock(return_value=None)
+            mock_pool.connection = Mock(return_value=mock_context_manager)
             mock_pool.close = AsyncMock()
+
             MockPool.return_value = mock_pool
 
             mock_saver = AsyncMock()
