@@ -15,9 +15,53 @@ export interface CreateMemoryRequest {
   }>;
 }
 
+/**
+ * Format a date to ISO date string (YYYY-MM-DD) for backend compatibility.
+ * Handles Date objects, ISO datetime strings, and already-formatted date strings.
+ */
+function formatDateToISOString(date: Date | string | undefined): string | undefined {
+  if (!date) return undefined;
+
+  try {
+    let dateObj: Date;
+
+    if (typeof date === 'string') {
+      // If already in YYYY-MM-DD format, return as-is
+      if (/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        return date;
+      }
+      // Parse datetime string to Date object
+      dateObj = new Date(date);
+    } else {
+      dateObj = date;
+    }
+
+    // Format to YYYY-MM-DD (backend expects date only, not datetime)
+    const year = dateObj.getFullYear();
+    const month = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const day = String(dateObj.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+  } catch (error) {
+    console.error('Error formatting date:', error);
+    return undefined;
+  }
+}
+
+/**
+ * Normalize memory request data to ensure proper date formatting.
+ */
+function normalizeMemoryRequest(data: CreateMemoryRequest | Partial<CreateMemoryRequest>): any {
+  return {
+    ...data,
+    memory_date: formatDateToISOString(data.memory_date as any),
+  };
+}
+
 export const memoryService = {
   async createMemory(data: CreateMemoryRequest) {
-    const response = await apiClient.post('/memories', data);
+    const normalizedData = normalizeMemoryRequest(data);
+    const response = await apiClient.post('/memories', normalizedData);
     return response.data;
   },
 
@@ -27,7 +71,8 @@ export const memoryService = {
   },
 
   async updateMemory(memoryId: string, data: Partial<CreateMemoryRequest>) {
-    const response = await apiClient.put(`/memories/${memoryId}`, data);
+    const normalizedData = normalizeMemoryRequest(data);
+    const response = await apiClient.put(`/memories/${memoryId}`, normalizedData);
     return response.data;
   },
 

@@ -1,8 +1,3 @@
-CRITICAL: DO NOT TOUCH THE BACKEND
-- DO NOT TOUCH INTEGRATION POINTS
-- DO NOT CHANGE THE API
-- ONLY CHANGE THE DESIGN
-
 1. Foundational Visual Aesthetic & Design Language
 Minimal Yet Expressive Visual Hierarchy
 

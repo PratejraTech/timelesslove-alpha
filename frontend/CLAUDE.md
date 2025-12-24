@@ -64,6 +64,24 @@ bun run test:coverage
 
 **Testing Constraint**: ⚠️ **ONLY FRONTEND TESTS** should be run or modified. Backend tests are managed separately.
 
+### Bun-Specific Guidelines
+
+This project uses **Bun** as the JavaScript runtime and package manager.
+
+**Key Bun Commands**:
+- Use `bun <file>` instead of `node <file>` or `ts-node <file>`
+- Use `bun test` instead of `jest` or `vitest`
+- Use `bun install` instead of `npm install`
+- Use `bun run <script>` instead of `npm run <script>`
+- Bun automatically loads `.env` files - no `dotenv` package needed
+
+**Bun APIs** (if needed):
+- `Bun.file` - Prefer over `node:fs` readFile/writeFile
+- Built-in `WebSocket` - Don't use `ws` package
+- `bun:test` - Native test runner (though we use Vitest for compatibility)
+
+**Note**: While Bun has native testing and bundling, this project currently uses Vite for better React ecosystem compatibility. Consider migrating to pure Bun tooling in the future.
+
 ## Architecture
 
 ### Dual-Path Integration Strategy
@@ -85,24 +103,35 @@ This application uses two integration paths:
 
 **Benefits**: Low latency, RLS security, simple implementation
 
-#### ORANGE PATH (FastAPI Backend)
-**Status**: ⚠️ Partially implemented (~10% of operations)
+#### ORANGE PATH (FastAPI Backend via Adapter Layer)
+**Status**: ✅ **ADAPTER LAYER IMPLEMENTED** - Integration ready at `/adaptor/v1/*`
+
+**⚠️ CRITICAL CHANGE**: All Orange Path API calls now go through the **Adapter Layer** at `/adaptor/v1/*` instead of `/api/v1/*`.
+
+**Adapter Benefits**:
+- Request/response transformation and validation
+- Consistent error format across all endpoints
+- Automatic data normalization
+- Input/output sanitization
+- Structured logging with request IDs
 
 **Currently Used**:
-- `POST /api/v1/storage/upload-url` - Generate signed upload URLs
+- `POST /adaptor/v1/storage/upload-url` - Generate signed upload URLs (should be updated from `/api/v1/`)
 
-**Available But Not Yet Integrated**:
-- Memory creation with validation and analytics
-- Paginated feed with engagement scoring
-- Reactions and comments with analytics events
-- Family invitations
-- Media processing endpoints
+**Available Adapter Endpoints** (not yet integrated in frontend):
+- `POST /adaptor/v1/memories` - Memory creation with validation and analytics
+- `GET /adaptor/v1/feed` - Paginated feed with engagement scoring
+- `POST /adaptor/v1/feed/memories/:id/reactions` - Reactions with analytics
+- `POST /adaptor/v1/feed/memories/:id/comments` - Comments with analytics
+- `POST /adaptor/v1/invites` - Family invitations
+- Additional memory and storage endpoints
 
 **Implementation**:
-- `/src/lib/api-client.ts` - Axios client with auth interceptor
+- `/src/lib/api-client.ts` - Axios client with auth interceptor (UPDATE: should use `/adaptor/v1/` base URL)
 - `/src/services/` - Service modules for backend integration
+- Backend: `/backend/adapters/` - Complete adapter layer with transformers, validators, middleware
 
-**Future Integration**: Complex operations (feed algorithms, analytics, media processing) will migrate to this path.
+**Future Integration**: Complex operations (feed algorithms, analytics, media processing) will migrate to this path. Frontend services need to be wired into components.
 
 ### Project Structure
 
@@ -197,15 +226,67 @@ frontend/
 
 **Backend Base URL**: Configured via `VITE_API_BASE_URL` env var (defaults to `https://api.timelesslove.com`)
 
-**Type Generation**:
+**⚠️ CRITICAL**: Frontend should call **adapter layer** endpoints at `/adaptor/v1/*` instead of direct backend `/api/v1/*`
+
+### Adapter Layer Integration
+
+**Location**: `/backend/adapters/` (fully implemented)
+
+**Purpose**: Provides a clean, validated interface between React frontend and FastAPI backend with:
+- Request/response transformation
+- Data validation (Pydantic schemas)
+- Error translation to consistent format
+- Input/output sanitization
+- Structured logging
+
+**Endpoint Mapping**:
+
+| Frontend Need | Adapter Endpoint | Original Backend |
+|---------------|------------------|------------------|
+| Memory creation | `POST /adaptor/v1/memories` | `/api/v1/memories` |
+| Get feed | `GET /adaptor/v1/feed` | `/api/v1/feed` |
+| Add reaction | `POST /adaptor/v1/feed/memories/:id/reactions` | `/api/v1/feed/memories/:id/reactions` |
+| Add comment | `POST /adaptor/v1/feed/memories/:id/comments` | `/api/v1/feed/memories/:id/comments` |
+| Upload URL | `POST /adaptor/v1/storage/upload-url` | `/api/v1/storage/upload-url` |
+| Create invite | `POST /adaptor/v1/invites` | `/api/v1/invites` |
+
+**Migration Required**: Update `/src/lib/api-client.ts` to use adapter base URL:
+```typescript
+const apiClient = axios.create({
+  baseURL: `${API_BASE_URL}/adaptor/${API_VERSION}`,  // Changed from /api/
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+```
+
+**Error Format**: All adapter errors return consistent structure:
+```json
+{
+  "error": {
+    "code": "ERROR_CODE",
+    "message": "User-friendly error message",
+    "status_code": 400,
+    "details": { ... }
+  }
+}
+```
+
+**See Also**: `/backend/adapters/Adapter Integration.md` for complete documentation
+
+### Type Generation
+
 - Backend OpenAPI spec → `openapi-typescript` → `/src/types/api.ts`
 - Auto-runs before each build (see `prebuild` script)
 - Requires backend running at `VITE_API_BASE_URL`
 
-**Auth Interceptor** (`/src/lib/api-client.ts`):
+### Auth Interceptor
+
+**File**: `/src/lib/api-client.ts`
 - Automatically injects Supabase access token into `Authorization` header
 - Handles token refresh via Supabase SDK
 - Logs detailed error information
+- Token is passed through adapter to backend transparently
 
 ### Environment Configuration
 

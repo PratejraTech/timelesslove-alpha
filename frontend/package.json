@@ -84,6 +84,7 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.1.12",
+    "@types/bun": "latest",
     "@vitejs/plugin-react": "4.7.0",
     "openapi-typescript": "^7.10.1",
     "tailwindcss": "4.1.12",
@@ -91,7 +92,8 @@
   },
   "peerDependencies": {
     "react": "18.3.1",
-    "react-dom": "18.3.1"
+    "react-dom": "18.3.1",
+    "typescript": "^5"
   },
   "peerDependenciesMeta": {
     "react": {

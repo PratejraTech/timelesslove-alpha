@@ -1,6 +1,5 @@
 import React from "react";
 import { Heart } from "lucide-react";
-import { Logo } from "../brand/Logo";
 
 interface FooterProps {
   onNavigate?: (view: "home" | "about" | "pricing" | "privacy") => void;
@@ -19,8 +18,9 @@ export function Footer({ onNavigate }: FooterProps) {
       <div className="container px-4 mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
           <div className="space-y-4">
-            <div className="cursor-pointer" onClick={() => handleNav("home")}>
-              <Logo variant="full" size="sm" animated={false} />
+            <div className="flex items-center gap-2 font-bold text-xl cursor-pointer" onClick={() => handleNav("home")}>
+              <span className="p-2 rounded-lg bg-indigo-500 text-white">TL</span>
+              <span>Timeless Love</span>
             </div>
             <p className="text-sm text-muted-foreground">
               Connecting generations through shared stories and secured memories.

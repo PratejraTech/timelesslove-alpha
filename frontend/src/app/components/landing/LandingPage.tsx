@@ -3,9 +3,6 @@ import { HeroSection } from "./HeroSection";
 import { UserRolesSection } from "./UserRolesSection";
 import { FeaturesSection } from "./FeaturesSection";
 import { SocialProofSection } from "./SocialProofSection";
-import { ProblemSolutionSection } from "./ProblemSolutionSection";
-import { HowItWorksSection } from "./HowItWorksSection";
-import { FeaturePanelsSection } from "./FeaturePanelsSection";
 import { Footer } from "./Footer";
 import { PublicNavBar } from "./PublicNavBar";
 import { PrivacyPage } from "./PrivacyPage";
@@ -21,13 +18,11 @@ import {
 } from "../ui/glass-dialog";
 import { LoginForm } from "../../../components/auth/LoginForm";
 import { SignupForm } from "../../../components/auth/SignupForm";
-import { PricingModal } from "../checkout/PricingModal";
 
 export function LandingPage() {
   const [authOpen, setAuthOpen] = useState(false);
   const [authView, setAuthView] = useState<"login" | "signup">("login");
   const [currentView, setCurrentView] = useState<"home" | "about" | "pricing" | "privacy" | "app">("home");
-  const [showPricingModal, setShowPricingModal] = useState(false);
 
   const openLogin = () => {
     setAuthOpen(true);
@@ -37,20 +32,6 @@ export function LandingPage() {
   const openSignUp = () => {
     setAuthOpen(true);
     setAuthView("signup");
-  };
-
-  const handleSignupSuccess = () => {
-    setAuthOpen(false);
-    // Show pricing modal after successful signup
-    setTimeout(() => {
-      setShowPricingModal(true);
-    }, 300); // Small delay for smooth transition
-  };
-
-  const handlePricingSuccess = () => {
-    setShowPricingModal(false);
-    // Navigate to app after selecting a plan
-    setCurrentView("app");
   };
 
   const renderContent = () => {
@@ -67,33 +48,20 @@ export function LandingPage() {
       default:
         return (
           <>
-            {/* Hero - First Impression */}
             <HeroSection onSignIn={openLogin} onSignUp={openSignUp} />
-            
-            {/* Problem/Solution - Build Trust */}
-            <ProblemSolutionSection />
-            
-            {/* Feature Panels - Deep Dive */}
-            <FeaturePanelsSection />
-            
-            {/* How It Works - Remove Friction */}
-            <HowItWorksSection />
-            
-            {/* Social Proof - Build Credibility */}
-            <SocialProofSection />
-            
-            {/* Features Grid - Comprehensive Overview */}
-            <FeaturesSection />
-            
-            {/* User Roles - Technical Deep Dive */}
+            <SectionDivider />
             <UserRolesSection />
+            <SectionDivider />
+            <FeaturesSection />
+            <SectionDivider />
+            <SocialProofSection />
           </>
         );
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#faf8f5] via-[#f5f2ee] to-[#faf8f5] dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950 overflow-x-hidden text-foreground">
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 dark:from-slate-950 dark:via-slate-900 dark:to-indigo-950 overflow-x-hidden text-foreground">
       {/* Only show public nav on non-app views */}
       {currentView !== "app" && (
         <PublicNavBar 
@@ -125,11 +93,11 @@ export function LandingPage() {
              {authView === "login" ? (
                <div className="w-full">
                  <LoginForm onSuccess={() => setAuthOpen(false)} />
-                 <p className="text-center mt-4 text-muted-foreground text-sm">
+                 <p className="text-center mt-4 text-white/80 text-sm">
                    Don't have an account?{" "}
                    <button
                      onClick={() => setAuthView("signup")}
-                     className="font-bold text-primary hover:underline"
+                     className="font-bold hover:underline"
                    >
                      Create one
                    </button>
@@ -137,12 +105,12 @@ export function LandingPage() {
                </div>
              ) : (
                <div className="w-full">
-                 <SignupForm onSuccess={handleSignupSuccess} />
-                 <p className="text-center mt-4 text-muted-foreground text-sm">
+                 <SignupForm onSuccess={() => setAuthOpen(false)} />
+                 <p className="text-center mt-4 text-white/80 text-sm">
                    Already have an account?{" "}
                    <button
                      onClick={() => setAuthView("login")}
-                     className="font-bold text-primary hover:underline"
+                     className="font-bold hover:underline"
                    >
                      Sign in
                    </button>
@@ -152,13 +120,6 @@ export function LandingPage() {
           </div>
         </GlassDialogContent>
       </Dialog>
-
-      {/* Pricing Modal */}
-      <PricingModal 
-        isOpen={showPricingModal} 
-        onClose={() => setShowPricingModal(false)} 
-        onSuccess={handlePricingSuccess} 
-      />
     </div>
   );
 }

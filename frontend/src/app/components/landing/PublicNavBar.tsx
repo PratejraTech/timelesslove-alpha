@@ -1,9 +1,6 @@
-import React, { useState } from "react";
+import React from "react";
 import { GlassButton } from "../ui/glass-button";
-import { ArrowRight, Home, Menu, X } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui/tooltip";
-import { motion, AnimatePresence } from "motion/react";
-import { Logo } from "../brand/Logo";
+import { ArrowRight } from "lucide-react";
 
 interface PublicNavBarProps {
   onNavigate: (view: "home" | "about" | "pricing" | "privacy" | "app") => void;
@@ -13,151 +10,52 @@ interface PublicNavBarProps {
 }
 
 export function PublicNavBar({ onNavigate, onLogin, onSignUp, currentView }: PublicNavBarProps) {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-
-  const navItems = [
-    { label: "Home", value: "home" as const, tooltip: "Back to homepage" },
-    { label: "About", value: "about" as const, tooltip: "Learn about our mission" },
-    { label: "Pricing", value: "pricing" as const, tooltip: "View pricing plans" },
-    { label: "Privacy", value: "privacy" as const, tooltip: "Our privacy commitment" },
-  ];
-
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 px-6 py-4 bg-white/80 dark:bg-background/80 backdrop-blur-xl border-b border-border/50 [box-shadow:var(--shadow-elevation-1)]">
-      <div className="max-w-7xl mx-auto flex items-center justify-between">
-        {/* Logo */}
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <motion.div
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => onNavigate("home")}
-                className="cursor-pointer"
-              >
-                <Logo variant="full" size="sm" animated={false} />
-              </motion.div>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">
-              <p>Return to homepage</p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-
-        {/* Desktop Navigation */}
-        <div className="hidden md:flex items-center gap-1">
-          <TooltipProvider>
-            {navItems.map((item) => (
-              <Tooltip key={item.value}>
-                <TooltipTrigger asChild>
-                  <button 
-                    onClick={() => onNavigate(item.value)}
-                    className={`
-                      relative px-4 py-2 rounded-xl font-medium transition-all duration-200
-                      ${currentView === item.value 
-                        ? "text-primary bg-primary/10 [box-shadow:var(--shadow-neu-light)]" 
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                      }
-                    `}
-                  >
-                    {item.label}
-                    {currentView === item.value && (
-                      <motion.div 
-                        layoutId="activeTab"
-                        className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1/2 h-0.5 bg-primary rounded-full"
-                      />
-                    )}
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>{item.tooltip}</p>
-                </TooltipContent>
-              </Tooltip>
-            ))}
-          </TooltipProvider>
-        </div>
-
-        {/* Desktop CTA */}
-        <div className="hidden md:flex items-center gap-3">
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <motion.button 
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => onNavigate("app")}
-                  className="flex items-center gap-2 px-4 py-2 font-medium text-foreground hover:text-primary transition-all duration-200 hover:gap-3 group rounded-xl hover:bg-primary/5"
-                >
-                  <span>Open App</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                </motion.button>
-              </TooltipTrigger>
-              <TooltipContent>
-                <p>Go to the app (login required)</p>
-              </TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-        </div>
-
-        {/* Mobile Menu Button */}
-        <motion.button 
-          whileTap={{ scale: 0.95 }}
-          className="md:hidden p-2 rounded-xl hover:bg-muted/50 transition-colors"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        >
-          {mobileMenuOpen ? (
-            <X className="w-6 h-6 text-foreground" />
-          ) : (
-            <Menu className="w-6 h-6 text-foreground" />
-          )}
-        </motion.button>
+    <nav className="fixed top-0 left-0 right-0 z-50 px-6 py-4 flex items-center justify-between bg-white/10 dark:bg-black/10 backdrop-blur-md border-b border-white/10">
+      <div 
+        className="text-xl font-bold tracking-tight flex items-center gap-2 cursor-pointer"
+        onClick={() => onNavigate("home")}
+      >
+        <span className="p-1.5 rounded-md bg-indigo-500 text-white text-xs">TL</span>
+        Timeless Love
       </div>
 
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.2 }}
-            className="md:hidden overflow-hidden"
-          >
-            <div className="pt-4 pb-2 space-y-1">
-              {navItems.map((item) => (
-                <button
-                  key={item.value}
-                  onClick={() => {
-                    onNavigate(item.value);
-                    setMobileMenuOpen(false);
-                  }}
-                  className={`
-                    w-full text-left px-4 py-3 rounded-xl font-medium transition-colors
-                    ${currentView === item.value 
-                      ? "text-primary bg-primary/10" 
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-                    }
-                  `}
-                >
-                  {item.label}
-                </button>
-              ))}
-              <div className="pt-2 border-t border-border/50 mt-2">
-                <button 
-                  onClick={() => {
-                    onNavigate("app");
-                    setMobileMenuOpen(false);
-                  }}
-                  className="w-full text-left px-4 py-3 rounded-xl font-medium text-primary bg-primary/10 hover:bg-primary/20 transition-colors flex items-center justify-between"
-                >
-                  <span>Open App</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div className="hidden md:flex items-center gap-6 text-sm font-medium text-muted-foreground">
+        <button 
+          onClick={() => onNavigate("home")}
+          className={`hover:text-foreground transition-colors ${currentView === "home" ? "text-foreground" : ""}`}
+        >
+          Home
+        </button>
+        <button 
+          onClick={() => onNavigate("about")}
+          className={`hover:text-foreground transition-colors ${currentView === "about" ? "text-foreground" : ""}`}
+        >
+          About
+        </button>
+        <button 
+          onClick={() => onNavigate("pricing")}
+          className={`hover:text-foreground transition-colors ${currentView === "pricing" ? "text-foreground" : ""}`}
+        >
+          Pricing
+        </button>
+        <button 
+          onClick={() => onNavigate("privacy")}
+          className={`hover:text-foreground transition-colors ${currentView === "privacy" ? "text-foreground" : ""}`}
+        >
+          Privacy
+        </button>
+      </div>
+
+      <div className="flex items-center gap-4">
+        <button 
+          onClick={() => onNavigate("app")}
+          className="flex items-center gap-2 font-bold text-foreground hover:text-indigo-600 transition-all duration-200 hover:gap-3 group"
+        >
+          <span>App</span>
+          <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+        </button>
+      </div>
     </nav>
   );
 }

@@ -7,6 +7,12 @@ afterEach(() => {
   cleanup();
 });
 
+// Bun's native test runner doesn't ship vi.mocked, so we shim it for compatibility.
+const viAny = vi as typeof vi & { mocked?: <T>(fn: T) => T };
+if (!viAny.mocked) {
+  viAny.mocked = <T>(fn: T) => fn;
+}
+
 // Mock environment variables
 process.env.VITE_SUPABASE_URL = 'https://test.supabase.co';
 process.env.VITE_SUPABASE_ANON_KEY = 'test-anon-key';

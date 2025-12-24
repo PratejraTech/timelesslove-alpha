@@ -11,10 +11,52 @@ export interface FeedFilters {
   order_direction?: 'asc' | 'desc';
 }
 
+export interface MemoryFeedItem {
+  id: string;
+  title: string;
+  description: string;
+  memory_date: string;
+  created_at: string;
+  created_by: string;
+  created_by_name: string;
+  media_urls: string[];
+  tags: string[];
+  reactions_count: number;
+  comments_count: number;
+  feed_score: number;
+  status: string;
+}
+
+export interface FeedResponse {
+  items: MemoryFeedItem[];
+  pagination: {
+    page: number;
+    page_size: number;
+    total_pages: number;
+  };
+  total_count?: number;
+  has_more: boolean;
+}
+
 export const feedService = {
-  async getFeed(filters: FeedFilters = {}) {
+  async getFeed(filters: FeedFilters = {}): Promise<FeedResponse> {
     const response = await apiClient.get('/feed', { params: filters });
-    return response.data;
+
+    // Validate response structure
+    if (!response.data.items || !Array.isArray(response.data.items)) {
+      throw new Error('Invalid feed response structure: missing or invalid items array');
+    }
+
+    if (!response.data.pagination) {
+      throw new Error('Invalid feed response structure: missing pagination metadata');
+    }
+
+    return {
+      items: response.data.items,
+      pagination: response.data.pagination,
+      total_count: response.data.total_count,
+      has_more: response.data.has_more || false,
+    };
   },
 
   async createReaction(memoryId: string, emoji: string) {

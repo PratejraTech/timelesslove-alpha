@@ -3,7 +3,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { motion } from 'motion/react';
 import { useAuth } from '../../contexts/AuthContext';
 import { UserRole } from '../../lib/supabase';
-import { Eye, EyeOff, Users, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Users, Loader2, Sparkles } from 'lucide-react';
 import { GlassInput } from '../../app/components/ui/glass-input';
 import { GlassButton } from '../../app/components/ui/glass-button';
 import { Label } from '../../app/components/ui/label';
@@ -15,7 +15,6 @@ import {
   SelectValue,
 } from '../../app/components/ui/select';
 import { Separator } from '../../app/components/ui/separator';
-import { Logo } from '../../app/components/brand/Logo';
 
 interface SignupFormData {
   email: string;
@@ -135,7 +134,7 @@ export function SignupForm({ onSuccess }: { onSuccess?: () => void }) {
             transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
             className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800 mb-4 shadow-sm"
           >
-            <Logo className="w-8 h-8 text-indigo-600 dark:text-indigo-400" />
+            <Sparkles className="w-8 h-8 text-indigo-600 dark:text-indigo-400" />
           </motion.div>
           <h2 className="text-3xl font-bold text-zinc-900 dark:text-zinc-50">
             Join Timeless Love

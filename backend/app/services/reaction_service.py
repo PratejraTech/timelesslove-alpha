@@ -5,18 +5,16 @@ Service for managing memory reactions.
 from uuid import UUID
 from typing import List, Dict
 from datetime import datetime
-from app.db.supabase import get_supabase_service_client
+from app.db.supabase import get_supabase_admin
 from app.models.feed import MemoryReaction
 from app.schemas.feed import CreateReactionRequest
-from app.services.memory_service import MemoryService
 
 
 class ReactionService:
     """Service for memory reaction operations."""
-    
+
     def __init__(self):
-        self.supabase = get_supabase_service_client()
-        self.memory_service = MemoryService()
+        self.supabase = get_supabase_admin()
     
     async def create_reaction(
         self,

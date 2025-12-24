@@ -77,12 +77,12 @@ export function Navigation({ currentView, onNavigate }: NavigationProps) {
           <div className="flex items-center gap-3">
             <motion.div
               whileHover={{ rotate: 10 }}
-              className="bg-gradient-to-tr from-primary to-secondary p-2 rounded-lg"
+              className="bg-gradient-to-tr from-rose-400 to-orange-300 p-2 rounded-lg"
             >
               <TreeDeciduous className="w-6 h-6 text-white" />
             </motion.div>
             <span className={cn(
-              "font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary hidden sm:block",
+              "font-bold bg-clip-text text-transparent bg-gradient-to-r from-rose-500 to-orange-500 hidden sm:block",
               isGrandparent ? "text-2xl" : "text-xl"
             )}>
               Timeless Love
@@ -141,7 +141,7 @@ export function Navigation({ currentView, onNavigate }: NavigationProps) {
                 isGrandparent ? "w-12 h-12" : "w-10 h-10"
               )}>
                 <AvatarImage src={profile?.avatar_url || ''} />
-                <AvatarFallback className="bg-gradient-to-br from-primary/20 to-secondary/20 text-primary font-bold">
+                <AvatarFallback className="bg-gradient-to-br from-rose-100 to-orange-100 text-rose-600 font-bold">
                   {profile?.display_name?.charAt(0) || 'U'}
                 </AvatarFallback>
               </Avatar>

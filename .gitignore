@@ -1,4 +1,54 @@
+# Environment files (contain secrets)
 .env
-node_modules/
+.env.local
+.env.*.local
 frontend-bak/
 backend-bak/
+# Exception: Allow .env.example files (templates without secrets)
+!.env.example
+!**/.env.example
+
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+pip-log.txt
+pip-delete-this-directory.txt
+.venv/
+venv/
+ENV/
+
+# Build outputs
+dist/
+build/
+*.egg-info/
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.cursor/
+
+# Logs
+*.log
+logs/
+
+# Coverage
+coverage/
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Temporary files
+*.tmp
+.cache/
+
+# Project specific
+backend-bak/
+docs/
