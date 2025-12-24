@@ -168,6 +168,7 @@ Available endpoints:
 3. **Type Safety**: Auto-generate TypeScript types from OpenAPI spec
 4. **Payments**: Migrate Stripe from Supabase Edge Functions to FastAPI backend
 5. **State Management**: Implement React Query for data fetching and caching
+6. **Testing Constraint**: ⚠️ **ONLY FRONTEND TESTING ALLOWED** - Backend tests will NOT be run or modified
 
 ---
 

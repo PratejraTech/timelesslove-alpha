@@ -297,24 +297,13 @@ export async function getAccessToken(): Promise<string | null> {
 
 ## Testing Strategy
 
+### Testing Constraint
+⚠️ **CRITICAL**: Only frontend testing is allowed. Backend tests will NOT be run or modified.
+
 ### Backend Contract Tests
-**File**: `/backend/tests/test_contracts.py`
+**Status**: NOT IN SCOPE - Backend testing is excluded from this integration work
 
-**Pattern**:
-```python
-def test_create_memory_contract():
-    # Ensure request matches CreateMemoryRequest schema
-    # Ensure response matches MemoryResponse schema
-    # Validate all required fields present
-    # Check field types
-```
-
-**Coverage**:
-- All Orange Path endpoints
-- Request schema validation
-- Response schema validation
-- RBAC enforcement
-- RLS family unit isolation
+**Note**: Backend contract tests exist at `/backend/tests/test_contracts.py` but will not be modified or executed as part of this integration.
 
 ### Frontend Integration Tests
 **Pattern**:
